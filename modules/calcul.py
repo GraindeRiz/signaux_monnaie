@@ -17,12 +17,16 @@ AIRES_BICOLORE = {
 
 
 def identifier_piece(aire,couleur):
+    # Les bicolores sont reconnues par leur couleur seule (sens centre/anneau).
+    if couleur == "1€":
+        return 100
+    if couleur == "2€":
+        return 200
+
     if couleur == "Cuivre":
         references = AIRES_CUIVRE
     elif couleur == "Dorée":
         references = AIRES_DOREE
-    elif couleur == "Bicolor":
-        references = AIRES_BICOLORE
     else:
         references = AIRES_CUIVRE | AIRES_DOREE | AIRES_BICOLORE
 
