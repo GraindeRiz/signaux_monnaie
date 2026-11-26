@@ -59,6 +59,7 @@ def mesurer_objets(image_labellisee,image_originale):
             
             "piece": i.label,
             "aire (en px)": round(i.area,2),
+            "diamètre (en px)": round(i.equivalent_diameter_area, 2),
             "périmètre(en px)": round(i.perimeter,2),
             "Couleur": couleur,
             })

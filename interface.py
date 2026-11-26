@@ -15,8 +15,7 @@ from modules.dilatation import appliquer_dilatation
 from modules.remplissage_trous import remplir_trous
 from modules.nettoyage_masque import supprimer_petits_objets
 from modules.labellisation import labelliser_objets, compter_objets, mesurer_objets
-from modules.calcul import identifier_piece, calcul_montant
-
+from modules.calcul import identifier_pieces, calcul_montant
 dossier = ""
 images = []
 canvas_graphique = None
@@ -72,16 +71,21 @@ def traitement_image(chemin):
     image_labellisee = labelliser_objets(image_masque_propre, connectivite=1)
     nombre_pieces = compter_objets(image_labellisee)
     pieces = mesurer_objets(image_labellisee, image_originale)
-    liste_montant = []
-    lignes = []
-    for piece in pieces:
-        montant = identifier_piece(piece["aire (en px)"], piece["Couleur"])
-        if montant is not None:
-            liste_montant.append(montant)
-        lignes.append((piece, montant))
+    montants, echelle, ambigu = identifier_pieces(pieces)
+    liste_montant = [m for m in montants if m is not None]
+    lignes = list(zip(pieces, montants))
     montant_total = calcul_montant(liste_montant)
     nombre_inconnues = len(pieces) - len(liste_montant)
     texte_montant = "Montant partiel" if nombre_inconnues else "Montant total"
+    if ambigu:
+        texte_echelle = f"Échelle par défaut ({echelle:.1f} px/mm, photo ambiguë)"
+    else:
+        texte_echelle = f"Échelle estimée : {echelle:.1f} px/mm"
+    resultat.config(
+        text=f"Pièces détectées : {nombre_pieces}    |    "
+             f"{texte_montant} : {montant_total / 100:.2f} €    |    "
+             f"Pièces inconnues : {nombre_inconnues}    |    {texte_echelle}"
+    )
     resultat.config(
         text=f"Pièces détectées : {nombre_pieces}    |    "
              f"{texte_montant} : {montant_total / 100:.2f} €    |    "
